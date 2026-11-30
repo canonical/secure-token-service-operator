@@ -62,6 +62,12 @@ def test_build_and_deploy_hydra_core_deps(juju: jubilant.Juju) -> None:
         channel="2/stable",
         trust=True,
     )
+    # Wait for istio-k8s to install Gateway API CRDs before deploying istio-ingress-k8s
+    juju.wait(
+        ready=is_active_and_idle(ISTIO_APP),
+        error=any_error(ISTIO_APP),
+        timeout=10 * 60,
+    )
     juju.deploy(
         ISTIO_INGRESS_APP,
         channel="2/stable",
