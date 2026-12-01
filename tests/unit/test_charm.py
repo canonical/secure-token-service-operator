@@ -914,6 +914,32 @@ class TestOAuthIntegrationEvents:
         oauth_rel_out = state_out.get_relation(oauth_rel.id)
         assert "scope" not in oauth_rel_out.local_app_data
 
+    def test_when_oauth_secret_missing_waits_for_config(
+        self,
+        peer_integration: testing.PeerRelation,
+        oauth_integration: testing.Relation,
+        database_integration: testing.Relation,
+        receive_ca_cert_integration: testing.Relation,
+        cache_integration: testing.Relation,
+        cache_secret: testing.Secret,
+    ) -> None:
+        ctx = testing.Context(SecureTokenServiceCharm)
+        state_in = create_state(
+            can_connect=True,
+            relations=[
+                peer_integration,
+                oauth_integration,
+                database_integration,
+                receive_ca_cert_integration,
+                cache_integration,
+            ],
+            secrets=[cache_secret],
+        )
+
+        state_out = ctx.run(ctx.on.relation_changed(oauth_integration), state_in)
+
+        assert state_out.unit_status == testing.WaitingStatus("Waiting for oauth config")
+
 
 class TestTrustedCertificatesIntegrationEvents:
     def test_certificates_available(
