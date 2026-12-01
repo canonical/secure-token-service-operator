@@ -186,9 +186,9 @@ def test_openid_provider_config_env_vars(
 
         plan = juju.ssh(
             f"{STS_APP}/0",
+            f"PEBBLE_SOCKET=/charm/containers/{WORKLOAD_CONTAINER}/pebble.socket",
             "/charm/bin/pebble",
             "plan",
-            container=WORKLOAD_CONTAINER,
         )
 
         assert "DEFAULT_AUTH_PROVIDER: openid" in plan
