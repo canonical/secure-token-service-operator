@@ -53,6 +53,7 @@ logger = logging.getLogger(__name__)
 def test_build_and_deploy_hydra_core_deps(juju: jubilant.Juju) -> None:
     """Deploy and integrate Hydra and core dependencies."""
     logger.info("Deploying Postgres DB and CA")
+    # TODO: remove force=True once postgresql-k8s officially supports Juju 4.0
     juju.deploy(DB_APP, channel="14/stable", trust=True, force=True)
     juju.deploy(CA_APP, channel="1/stable", trust=True)
 
