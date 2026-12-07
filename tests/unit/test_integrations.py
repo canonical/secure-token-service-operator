@@ -12,7 +12,7 @@ from dpcharmlibs.interfaces.errors import (
     SecretError,
     SecretsUnavailableError,
 )
-from ops import ModelError
+from ops import ModelError, SecretNotFoundError
 from pydantic import ValidationError
 from pytest_mock import MockerFixture
 
@@ -298,6 +298,17 @@ class TestOAuthConfig:
 
         actual = OAuthConfig.load(mocked_requirer, redirect_url="https://sts.com/callback")
         assert actual == OAuthConfig(redirect_url="https://sts.com/callback")
+
+    def test_load_when_secret_not_found(
+        self,
+        mocked_requirer: MagicMock,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        mocked_requirer.get_provider_info.side_effect = SecretNotFoundError()
+
+        actual = OAuthConfig.load(mocked_requirer, redirect_url="https://sts.com/callback")
+        assert actual == OAuthConfig(redirect_url="https://sts.com/callback")
+        assert "Failed to load OAuth provider info" in caplog.text
 
     def test_to_env_vars(self) -> None:
         config = OAuthConfig(

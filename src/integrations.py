@@ -30,7 +30,7 @@ from dpcharmlibs.interfaces.errors import (
     SecretError,
     SecretsUnavailableError,
 )
-from ops import CharmBase, Model, ModelError
+from ops import CharmBase, Model, ModelError, SecretNotFoundError
 from pydantic import ValidationError
 from typing_extensions import Self
 
@@ -208,7 +208,12 @@ class OAuthConfig:
 
     @classmethod
     def load(cls, requirer: OAuthRequirer, redirect_url: str | None) -> "OAuthConfig":
-        provider_info = requirer.get_provider_info()
+        try:
+            provider_info = requirer.get_provider_info()
+        except SecretNotFoundError as err:
+            logger.warning("Failed to load OAuth provider info: %s", err)
+            return cls(redirect_url=redirect_url or "")
+
         if not provider_info or not provider_info.client_id:
             return cls(redirect_url=redirect_url or "")
 
