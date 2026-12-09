@@ -37,4 +37,4 @@ jobs:
       node-size: large
       k8s-distribution: "k8s"
       k8s-channel: "1.32-classic/stable"
-      juju-channels: '["3.6/stable", "4.0/stable"]'
+      juju-channels: '["3.6/stable", "4/stable"]'
