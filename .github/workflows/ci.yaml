@@ -8,13 +8,9 @@ on:
      - "main"
      - "release-**"
      - "track/**"
-     paths-ignore:
-     - "terraform/**"
    pull_request:
      branches:
      - "*"
-     paths-ignore:
-     - "terraform/**"
 
 jobs:
   openspec-check:
@@ -29,7 +25,7 @@ jobs:
     secrets:
       GH_USERNAME: ${{ secrets.GH_USERNAME }}
       GH_PAT: ${{ secrets.GH_PAT }}
-    uses: canonical/identity-team/.github/workflows/charm-pull-request.yaml@740d2652da0eb646fa9091d9ca4801a159598a77 # v1.22.0
+    uses: canonical/identity-team/.github/workflows/charm-pull-request.yaml@4d022e894bfadee17a1ffe3baef6b9ca5cbb851b # v1.24.0
     with:
       container-name: "secure-token-service"
       # TODO: Enable when onboarded to charmcraft cache
@@ -38,3 +34,4 @@ jobs:
       k8s-distribution: "k8s"
       k8s-channel: "1.32-classic/stable"
       juju-channels: '["3.6/stable", "4/stable"]'
+      filters: '["**", "!openspec/**", "!terraform/**"]'
