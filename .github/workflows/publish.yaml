@@ -26,6 +26,9 @@ on:
 
 jobs:
   publish:
+    permissions:
+      contents: write
+      issues: write
     name: Publish Charm
     uses: canonical/identity-team/.github/workflows/charm-publish.yaml@4d022e894bfadee17a1ffe3baef6b9ca5cbb851b # v1.24.0
     with:
