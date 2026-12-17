@@ -218,11 +218,16 @@ class SecureTokenServiceCharm(CharmBase):
         return self._cli.check_migrations(dsn, environment=pebble_env)
 
     @property
+    def _sts_internal_http_address(self) -> str:
+        """STS HTTP base URL (k8s service address)."""
+        return f"http://{self.app.name}.{self.model.name}.svc.cluster.local:{STS_HTTP_PORT}"
+
+    @property
     def _sts_http_address(self) -> str:
         """STS HTTP base URL."""
         if external_url := self.istio_ingress.external_url:
             return external_url
-        return f"http://{self.app.name}.{self.model.name}.svc.cluster.local:{STS_HTTP_PORT}"
+        return self._sts_internal_http_address
 
     @property
     def _sts_grpc_address(self) -> str:
@@ -278,7 +283,9 @@ class SecureTokenServiceCharm(CharmBase):
         self.sts_info.update_relations_app_data(
             http_address=self._sts_http_address,
             grpc_address=self._sts_grpc_address,
-            tls_enabled=self.istio_ingress.requirer.tls_enabled,
+            jwks_url=f"{self._sts_internal_http_address}/.well-known/jwks.json",
+            # The in-cluster ports serve plain text.
+            tls_enabled=False,
         )
 
     def _on_ingress_ready(self, event) -> None:

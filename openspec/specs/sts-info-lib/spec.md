@@ -26,12 +26,12 @@ The library SHALL expose a `StsInfoProvider` class that can be instantiated by t
 - **WHEN** `update_relations_app_data()` is called on the leader unit with valid addresses
 - **THEN** the relation databag SHALL contain `http_address`, `grpc_address`, `jwks_url`, and `tls_enabled` for every active `sts-info` relation
 
-### Requirement: jwks_url is derived from http_address
-The library SHALL set `jwks_url` to `<http_address>/.well-known/jwks.json`.
+### Requirement: Provider gives jwks_url
+The `update_relations_app_data()` method SHALL take a `jwks_url` argument. The library SHALL write this value to the `jwks_url` field without change. The library SHALL NOT derive `jwks_url` from `http_address`.
 
-#### Scenario: jwks_url composed correctly
-- **WHEN** `http_address` is `https://sts.example.com`
-- **THEN** `jwks_url` SHALL be `https://sts.example.com/.well-known/jwks.json`
+#### Scenario: jwks_url written as given
+- **WHEN** the provider calls `update_relations_app_data()` with `http_address` set to `https://sts.example.com` and `jwks_url` set to `http://sts.example.svc.cluster.local:8080/.well-known/jwks.json`
+- **THEN** `jwks_url` in the databag SHALL be `http://sts.example.svc.cluster.local:8080/.well-known/jwks.json`
 
 ### Requirement: tls_enabled is a stringified boolean
 The library SHALL store `tls_enabled` as the lowercase string `"true"` or `"false"` in the relation databag.

@@ -36,7 +36,8 @@ class SomeCharm(CharmBase):
         self.sts_info.update_relations_app_data(
             http_address="https://sts.example.com",
             grpc_address="sts.example.svc.cluster.local:9090",
-            tls_enabled=True,
+            jwks_url="http://sts.example.svc.cluster.local:8080/.well-known/jwks.json",
+            tls_enabled=False,
         )
 ```
 
@@ -96,7 +97,7 @@ LIBAPI = 0
 
 # Increment this PATCH version before using `charmcraft publish-lib` or reset
 # to 0 if you are raising the major API version
-LIBPATCH = 1
+LIBPATCH = 2
 
 PYDEPS = ["pydantic"]
 
@@ -173,6 +174,7 @@ class StsInfoProvider(Object):
         self,
         http_address: str,
         grpc_address: str,
+        jwks_url: str,
         tls_enabled: bool,
     ) -> None:
         """Update all active sts-info relations with current endpoint info.
@@ -185,7 +187,7 @@ class StsInfoProvider(Object):
         data = StsInfoData(
             http_address=http_address,
             grpc_address=grpc_address,
-            jwks_url=f"{http_address.rstrip('/')}/.well-known/jwks.json",
+            jwks_url=jwks_url,
             tls_enabled=tls_enabled,
         )
         serialized = data.model_dump()

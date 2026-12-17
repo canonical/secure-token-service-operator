@@ -29,6 +29,7 @@ REQUIRER_META: dict[str, Any] = {
 
 HTTP_ADDRESS = "https://sts.example.com"
 GRPC_ADDRESS = "sts.testing.svc.cluster.local:9090"
+JWKS_URL = "http://sts.testing.svc.cluster.local:8080/.well-known/jwks.json"
 
 
 class _ProviderCharm(CharmBase):
@@ -77,6 +78,7 @@ class TestStsInfoProvider:
             charm.sts_info.update_relations_app_data(
                 http_address=HTTP_ADDRESS,
                 grpc_address=GRPC_ADDRESS,
+                jwks_url=JWKS_URL,
                 tls_enabled=True,
             )
 
@@ -87,7 +89,7 @@ class TestStsInfoProvider:
         rel_out = state_out.get_relation(relation.id)
         assert rel_out.local_app_data["http_address"] == HTTP_ADDRESS
         assert rel_out.local_app_data["grpc_address"] == GRPC_ADDRESS
-        assert rel_out.local_app_data["jwks_url"] == f"{HTTP_ADDRESS}/.well-known/jwks.json"
+        assert rel_out.local_app_data["jwks_url"] == JWKS_URL
         assert rel_out.local_app_data["tls_enabled"] == "true"
 
     def test_non_leader_does_not_write_to_databag(self) -> None:
@@ -99,30 +101,13 @@ class TestStsInfoProvider:
             mgr.charm.sts_info.update_relations_app_data(
                 http_address=HTTP_ADDRESS,
                 grpc_address=GRPC_ADDRESS,
+                jwks_url=JWKS_URL,
                 tls_enabled=False,
             )
             state_out = mgr.run()
 
         rel_out = state_out.get_relation(relation.id)
         assert rel_out.local_app_data == {}
-
-    def test_jwks_url_strips_trailing_slash(self) -> None:
-        ctx = testing.Context(_ProviderCharm, meta=PROVIDER_META)
-        relation = testing.Relation(endpoint=RELATION_NAME)
-        state_in = testing.State(relations=[relation], leader=True)
-
-        with ctx(ctx.on.relation_created(relation), state_in) as mgr:
-            mgr.charm.sts_info.update_relations_app_data(
-                http_address="https://sts.example.com/",
-                grpc_address=GRPC_ADDRESS,
-                tls_enabled=False,
-            )
-            state_out = mgr.run()
-
-        rel_out = state_out.get_relation(relation.id)
-        assert (
-            rel_out.local_app_data["jwks_url"] == "https://sts.example.com/.well-known/jwks.json"
-        )
 
     def test_tls_enabled_false_stored_as_string(self) -> None:
         ctx = testing.Context(_ProviderCharm, meta=PROVIDER_META)
@@ -133,6 +118,7 @@ class TestStsInfoProvider:
             mgr.charm.sts_info.update_relations_app_data(
                 http_address=HTTP_ADDRESS,
                 grpc_address=GRPC_ADDRESS,
+                jwks_url=JWKS_URL,
                 tls_enabled=False,
             )
             state_out = mgr.run()
@@ -150,6 +136,7 @@ class TestStsInfoProvider:
             mgr.charm.sts_info.update_relations_app_data(
                 http_address=HTTP_ADDRESS,
                 grpc_address=GRPC_ADDRESS,
+                jwks_url=JWKS_URL,
                 tls_enabled=False,
             )
             state_out = mgr.run()

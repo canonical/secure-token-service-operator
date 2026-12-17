@@ -1236,12 +1236,17 @@ class TestStsInfoIntegration:
         receive_ca_cert_integration: testing.Relation,
         cache_integration: testing.Relation,
         cache_secret: testing.Secret,
-        ingress_integration: testing.Relation,
         sts_info_integration: testing.Relation,
         mocked_submit_routes: MagicMock,
         mocked_update_client_config: MagicMock,
         mocked_migration_needed: MagicMock,
     ) -> None:
+        ingress_integration = testing.Relation(
+            endpoint="ingress",
+            interface="istio_ingress_route",
+            remote_app_name="istio-ingress-k8s",
+            remote_app_data={"external_host": "sts.example.com", "tls_enabled": "True"},
+        )
         ctx = testing.Context(SecureTokenServiceCharm)
         state_in = create_state(
             leader=True,
@@ -1260,7 +1265,8 @@ class TestStsInfoIntegration:
         state_out = ctx.run(ctx.on.relation_changed(ingress_integration), state_in)
 
         rel_out = state_out.get_relation(sts_info_integration.id)
-        assert "http_address" in rel_out.local_app_data
-        assert "grpc_address" in rel_out.local_app_data
-        assert "jwks_url" in rel_out.local_app_data
-        assert "tls_enabled" in rel_out.local_app_data
+        assert rel_out.local_app_data["http_address"] == "https://sts.example.com"
+        assert rel_out.local_app_data["jwks_url"] == (
+            f"http://{APP_NAME}.{MODEL_NAME}.svc.cluster.local:{STS_HTTP_PORT}/.well-known/jwks.json"
+        )
+        assert rel_out.local_app_data["tls_enabled"] == "false"
