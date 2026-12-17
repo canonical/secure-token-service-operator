@@ -9,7 +9,7 @@ The STS charm SHALL instantiate `StsInfoProvider` and observe `sts_info_ready` t
 
 #### Scenario: update_relations_app_data called on sts_info_ready
 - **WHEN** a new `sts-info` relation is created and `sts_info_ready` fires
-- **THEN** the charm SHALL call `update_relations_app_data()` with the current HTTP address, gRPC address, and TLS state
+- **THEN** the charm SHALL call `update_relations_app_data()` with the current HTTP address, gRPC address, key set URL, and TLS state
 
 ### Requirement: Charm uses k8s svc address when no ingress is present
 The charm SHALL derive the default HTTP address as `http://<app-name>.<model-name>.svc.cluster.local:<STS_HTTP_PORT>` when no Istio ingress relation provides an external URL.
@@ -23,14 +23,23 @@ The charm SHALL use `IstioIngressIntegration.external_url` as the `http_address`
 
 #### Scenario: Ingress URL used when available
 - **WHEN** an `ingress` relation is active and `external_url` is set
-- **THEN** `http_address` SHALL be the ingress URL and `tls_enabled` SHALL reflect `requirer.tls_enabled`
+- **THEN** `http_address` SHALL be the ingress URL
 
 ### Requirement: Charm refreshes relation databag on ingress_ready
 The charm's `_on_ingress_ready` handler SHALL call `update_relations_app_data()` so that any existing `sts-info` relations are updated when the external URL changes.
 
 #### Scenario: Databag refreshed when ingress URL changes
 - **WHEN** the `ingress_ready` event fires with a new external URL
-- **THEN** all active `sts-info` relation databags SHALL be updated with the new `http_address` and `jwks_url`
+- **THEN** all active `sts-info` relation databags SHALL be updated with the new `http_address`
+
+### Requirement: jwks_url and tls_enabled describe the k8s svc
+The charm SHALL set `jwks_url` to `http://<app-name>.<model-name>.svc.cluster.local:<STS_HTTP_PORT>/.well-known/jwks.json` and `tls_enabled` to `False`, with or without an ingress. The consumers use these values and `grpc_address` to reach the STS in the cluster, not through the gateway.
+
+#### Scenario: Key set URL and TLS state with an HTTPS ingress
+- **WHEN** an `ingress` relation is active with TLS and `external_url` is `https://sts.example.com`
+- **THEN** `http_address` SHALL be `https://sts.example.com`
+- **AND** `jwks_url` SHALL be the key set URL of the k8s svc
+- **AND** `tls_enabled` SHALL be `"false"`
 
 ### Requirement: Every unit reconciles on ingress relation changes
 The charm SHALL observe the `ingress` relation's `relation_changed` and `relation_broken` events directly rather than relying solely on the requirer's `ready` event, which `IstioIngressRouteRequirer` emits on the leader unit only. Every unit, leader or follower, SHALL re-run its holistic reconciliation when the ingress relation changes or is removed. Route submission and OAuth client config updates SHALL remain leader-only.
