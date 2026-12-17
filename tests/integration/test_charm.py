@@ -60,7 +60,8 @@ def test_build_and_deploy_hydra_core_deps(juju: jubilant.Juju) -> None:
     logger.info("Deploying Istio, Hydra, and Login UI")
     juju.deploy(
         ISTIO_APP,
-        channel="2/stable",
+        channel="1.31/stable",
+        base="ubuntu@26.04",
         trust=True,
     )
     # Wait for istio-k8s to install Gateway API CRDs before deploying istio-ingress-k8s
@@ -71,7 +72,8 @@ def test_build_and_deploy_hydra_core_deps(juju: jubilant.Juju) -> None:
     )
     juju.deploy(
         ISTIO_INGRESS_APP,
-        channel="2/stable",
+        channel="1.31/stable",
+        base="ubuntu@26.04",
         trust=True,
     )
     juju.integrate(ISTIO_INGRESS_APP, ISTIO_APP)
