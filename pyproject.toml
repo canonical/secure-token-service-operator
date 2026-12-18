@@ -15,7 +15,7 @@ dependencies = [
     "httpx",
     "jsonschema==4.26.0",
     "lightkube-extensions",
-    "ops==3.10.1",
+    "ops==3.11.0",
     "pydantic~=2.14.4",
     "tenacity",
 ]
